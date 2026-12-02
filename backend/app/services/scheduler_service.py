@@ -36,6 +36,8 @@ TICK_THREADS = 15
 JOB_POLL_SECONDS = 30
 QUALITY_TICK_SECONDS = 10
 STUCK_SWEEP_MINUTES = 10
+CHARACTERS_TICK_SECONDS = 5
+CHARACTERS_STITCH_SECONDS = 10
 # UTC. A backup that misses this (the machine was asleep) still runs within the
 # misfire grace time.
 BACKUP_HOUR = 3
@@ -143,6 +145,11 @@ class JobScheduler:
             ("faceless_step_processor", fl_scheduler.run_tick, fl_scheduler.TICK_SECONDS),
             ("faceless_script_processor", fl_scheduler.run_script_tick, fl_scheduler.SCRIPT_TICK_SECONDS),
             ("faceless_render_processor", fl_scheduler.run_render_tick, fl_scheduler.RENDER_TICK_SECONDS),
+            # Characters: advance jobs (fal submit, poll, store) and join
+            # finished stories into one video (one render at a time through
+            # the shared render slot). Each tick opens its own session.
+            ("characters_job_processor", self._run_characters_jobs, CHARACTERS_TICK_SECONDS),
+            ("characters_stitch_processor", self._run_characters_stitch, CHARACTERS_STITCH_SECONDS),
         ):
             self.scheduler.add_job(
                 func=func,
@@ -151,6 +158,25 @@ class JobScheduler:
                 replace_existing=True,
             )
             logger.info(f"Scheduled {job_id} (every {seconds} s)")
+
+    def _run_characters_jobs(self):
+        """Characters job tick (app/services/characters/jobs.py). The tick
+        never raises; the guard covers the import."""
+        try:
+            from app.services.characters.jobs import tick
+
+            tick()
+        except Exception as e:
+            logger.error(f"Characters job tick failed: {e}")
+
+    def _run_characters_stitch(self):
+        """Characters story joiner (app/services/characters/stitch.py)."""
+        try:
+            from app.services.characters.stitch import tick
+
+            tick()
+        except Exception as e:
+            logger.error(f"Characters stitch tick failed: {e}")
 
     def _expire_stuck_fal_jobs(self):
         """Fail fal jobs older than the in-flight window."""

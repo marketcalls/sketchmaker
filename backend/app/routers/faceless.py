@@ -152,6 +152,7 @@ from app.middleware.rate_limiter import limiter
 from app.models.content import Image, Video
 from app.models.faceless import (
     FacelessActivity, FacelessCharacter, FacelessProject, FacelessScriptVersion, FacelessSeries, FacelessStepRun,
+    is_character_clause,
 )
 from app.schemas.faceless import CharacterCreate, CharacterUpdate, ConsentIn
 from app.services import pricing as cp
@@ -177,8 +178,9 @@ UPLOAD_LIMIT = "20/minute"
 # ---------------------------------------------------------------------------
 
 def _character(db, user, char_id: int) -> FacelessCharacter:
+    # /characters locations and props are not cast members here.
     char = db.query(FacelessCharacter).filter(
-        FacelessCharacter.id == char_id, FacelessCharacter.user_id == user.id).first()
+        FacelessCharacter.id == char_id, FacelessCharacter.user_id == user.id, is_character_clause()).first()
     if char is None:
         raise NotFound("Character not found.")
     return char
@@ -193,6 +195,17 @@ def _take_private_media(char: FacelessCharacter) -> list[dict]:
     if removed:
         media.set_json(char, "media", [])
     return removed
+
+
+def _take_looks(db, char: FacelessCharacter) -> list[dict]:
+    """Detach the finished Characters looks (sheets) of a real person
+    character on consent revocation; looks still being made store nothing
+    once consent is withdrawn. The caller commits, then deletes the files."""
+    if char.kind != "real_person":
+        return []
+    from app.services.characters import cleanup as character_cleanup
+
+    return character_cleanup.take_looks(db, char, keep_pending=True)
 
 
 def _delete_files(entries: list[dict], user_id: int) -> None:
@@ -391,7 +404,7 @@ def _grade_looks() -> list[dict]:
 
 @router.get("/characters")
 async def list_characters(current_user: CurrentUser, db: DbSession, include_archived: bool = False):
-    query = db.query(FacelessCharacter).filter(FacelessCharacter.user_id == current_user.id)
+    query = db.query(FacelessCharacter).filter(FacelessCharacter.user_id == current_user.id, is_character_clause())
     if not include_archived:
         query = query.filter(FacelessCharacter.is_archived == False)  # noqa: E712
     return {"characters": [views.character_view(c) for c in query.order_by(FacelessCharacter.created_at.desc())]}
@@ -469,7 +482,7 @@ def update_character(request: Request, char_id: int, body: CharacterUpdate, curr
     purged: list[dict] = []
     if body.revoke_consent:
         consent.revoke(char)
-        purged = _take_private_media(char)
+        purged = _take_private_media(char) + _take_looks(db, char)
         activity.log_activity(db, current_user.id, "consent_revoked", character_id=char.id,
                               files_deleted=len(purged))
     db.commit()
@@ -498,9 +511,10 @@ def attest_consent(request: Request, char_id: int, body: ConsentIn, current_user
 def revoke_consent(request: Request, char_id: int, current_user: CurrentUser, db: DbSession):
     char = _character(db, current_user, char_id)
     consent.revoke(char)
-    # Revoking consent erases the person's photos, videos, frames and sheets:
-    # nothing of their likeness stays stored for later generation.
-    purged = _take_private_media(char)
+    # Revoking consent erases the person's photos, videos, frames and sheets
+    # (Characters looks included): nothing of their likeness stays stored for
+    # later generation.
+    purged = _take_private_media(char) + _take_looks(db, char)
     activity.log_activity(db, current_user.id, "consent_revoked", character_id=char.id, files_deleted=len(purged))
     db.commit()
     _delete_files(purged, current_user.id)
@@ -516,7 +530,15 @@ def delete_character(char_id: int, current_user: CurrentUser, db: DbSession):
     if active:
         raise Conflict("A sheet is being made for this character. Try again when it finishes.",
                        code="step_active", extra={"run_id": active.id})
-    files = list(char.media or [])
+    from app.services.characters import cleanup as character_cleanup
+
+    running = character_cleanup.active_job_ids(db, char)
+    if running:
+        raise Conflict("Something is still being made for this character in Characters. Try again when it "
+                       "finishes.", code="job_active", extra={"job_ids": running})
+    # Characters looks are deleted here with their files (SQLite does not
+    # cascade them).
+    files = character_cleanup.take_looks(db, char) + list(char.media or [])
     activity.log_activity(db, current_user.id, "character_deleted", character_id=char.id)
     db.delete(char)
     db.commit()
@@ -640,7 +662,10 @@ def make_bible(request: Request, char_id: int, current_user: CurrentUser, db: Db
     bible = media.run_async(scripts.describe(db, char, urls))
     char = _character(db, current_user, char_id)
     char.bible = bible
-    char.safety_flags = list((bible or {}).get("safety_flags") or [])
+    # A possible minor flagged earlier (a description, the Characters photo
+    # check) is never dropped by a new bible.
+    sticky = [f for f in char.safety_flags or [] if isinstance(f, dict) and f.get("kind") == "possible_minor"]
+    char.safety_flags = list((bible or {}).get("safety_flags") or []) + sticky
     if consent.possible_minor(char) and char.kind == "real_person":
         activity.log_activity(db, current_user.id, "blocked_possible_minor", character_id=char.id)
     db.commit()

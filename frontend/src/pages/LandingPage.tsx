@@ -16,6 +16,7 @@ import {
   Clapperboard,
   ChartColumn,
   Users,
+  UsersRound,
   Mic,
   Music,
   Captions,
@@ -52,6 +53,24 @@ interface Tool {
 
 // Ordered so each md row of three fills: a wide card beside a single one.
 const tools: Tool[] = [
+  {
+    href: '/characters',
+    icon: UsersRound,
+    title: 'Characters',
+    description:
+      'Make a character, a location or a prop once as a three view sheet, give characters outfits, art styles and a voice (ElevenLabs, or Sarvam for Indian languages), then tag them with @ in any prompt. Images and lip synced videos keep the same face, and an AI director plans a story shot by shot and joins the clips with narration and music.',
+    span: 'md:col-span-2',
+    tags: ['@tag any character', 'Lip synced lines', 'AI director'],
+    studio: true,
+  },
+  {
+    href: '/lip-sync',
+    icon: AudioLines,
+    title: 'Lip Sync',
+    description:
+      'Make a portrait speak: upload a face and a voice track and the mouth follows every word, up to 2K. Priced per second of audio.',
+    tags: ['Talking video', 'Up to 2K'],
+  },
   {
     href: '/faceless',
     icon: Clapperboard,
@@ -98,14 +117,6 @@ const tools: Tool[] = [
     tags: ['9 models', 'Styles'],
   },
   {
-    href: '/lip-sync',
-    icon: AudioLines,
-    title: 'Lip Sync',
-    description:
-      'Make a portrait speak: upload a face and a voice track and the mouth follows every word, up to 2K. Priced per second of audio.',
-    tags: ['Talking video', 'Up to 2K'],
-  },
-  {
     href: '/magix',
     icon: Camera,
     title: 'Magix Photography',
@@ -139,6 +150,7 @@ const tools: Tool[] = [
     icon: Subtitles,
     title: 'Auto Subtitles',
     description: 'Transcription in 10+ languages with styled captions for social.',
+    span: 'md:col-span-2',
     tags: ['10+ languages'],
   },
   {
@@ -152,6 +164,7 @@ const tools: Tool[] = [
 
 // The capability ticker, in story order.
 const ticker = [
+  'Consistent Characters',
   'Faceless Studio',
   'Motion Graphics',
   'Video Stories',
@@ -167,6 +180,7 @@ const ticker = [
 ];
 
 const heroStudios: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/characters', label: 'Characters', icon: UsersRound },
   { href: '/faceless', label: 'Faceless Studio', icon: Clapperboard },
   { href: '/motion-graphics', label: 'Motion Graphics', icon: ChartColumn },
   { href: '/stories', label: 'Stories', icon: Film },
@@ -304,7 +318,7 @@ export function LandingPage() {
           <StaggerItem>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">
               <span className="text-foreground">
-                Faceless videos with a recurring cast, motion graphics, video on five models, lip sync, vector logos and images
+                Consistent characters, faceless videos with a recurring cast, motion graphics, video on five models, lip sync, vector logos and images
               </span>
               , in one studio. Every paid step shows an estimated price before you run it.
             </p>

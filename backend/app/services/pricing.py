@@ -249,6 +249,7 @@ USD_COSTS: dict[str, tuple[str, str, float]] = {
     # (fal_client.story_usd_estimate).
     video_ref_key("seedance-2.5", "480p"): ("Seedance 2.5 480p, with reference videos (input plus output)", "second", 0.1323),
     video_ref_key("seedance-2.5", "720p"): ("Seedance 2.5 720p, with reference videos (input plus output)", "second", 0.2838),
+    video_ref_key("seedance-2.5", "1080p"): ("Seedance 2.5 1080p, with reference videos (input plus output)", "second", 0.6984),
     video_key("kling-v4", "720p"): ("Kling v4 720p", "second", 0.157),
     video_key("kling-v4", "1080p"): ("Kling v4 1080p", "second", 0.235),
     video_ref_key("kling-v4", "720p"): ("Kling v4 720p, with reference videos (input plus output)", "second", 0.094),

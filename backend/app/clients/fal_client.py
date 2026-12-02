@@ -2277,14 +2277,16 @@ STORY_VIDEO_MODELS = {
         "label": "Seedance 2.5",
         "pricing_family": "seedance-2.5",
         "endpoints": dict(STORY_MODELS),
-        # 2.5 also offers 1080p and explicit lengths up to 30s; they stay off
-        # until they are priced and offered in the UI.
+        # 2.5 also offers 4K and explicit lengths up to 30s; they stay off
+        # until they are priced and offered in the UI. 1080p is priced and
+        # offered by Characters story shots (the Stories page lists 480p and
+        # 720p in frontend/src/api/story.ts).
         "durations": ["auto"] + [str(n) for n in range(4, 16)],
         "duration_type": "string",
         "default_duration": "auto",
         # fal publishes no cap for "auto", which can run to the model's 30s.
         "auto_reserve_seconds": 30,
-        "resolutions": ["480p", "720p"],
+        "resolutions": ["480p", "720p", "1080p"],
         "default_resolution": "720p",
         "aspect_ratios": {
             "text-to-video": _SEEDANCE_ASPECTS,

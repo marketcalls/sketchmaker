@@ -14,7 +14,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.models.faceless import FacelessCharacter
+from app.models.faceless import FacelessCharacter, is_character_clause
 
 from . import catalog
 from .errors import Blocked, InvalidRequest, NotFound
@@ -119,7 +119,8 @@ def load_cast(db: Session, user_id: int, ids: list | None) -> list[FacelessChara
         return []
     rows = (
         db.query(FacelessCharacter)
-        .filter(FacelessCharacter.user_id == user_id, FacelessCharacter.id.in_(wanted))
+        # /characters locations and props are never a project's cast.
+        .filter(FacelessCharacter.user_id == user_id, FacelessCharacter.id.in_(wanted), is_character_clause())
         .all()
     )
     by_id = {r.id: r for r in rows}

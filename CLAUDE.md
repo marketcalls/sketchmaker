@@ -42,6 +42,7 @@ Neither the server scripts nor the Docker setup have been run on real Ubuntu or 
 - **The language model list has two homes.** `app/seed.py` only reaches new installs. When it changes, add a data migration too (`alembic/versions/0002_latest_models.py` is the model), or existing installs never see it; `tests/test_migrations.py` fails if they disagree. Refresh models in Settings (`services/model_catalog.py`) reads each provider's live list and adds only what the owner ticks. Its addresses are constants: never read one from the database.
 - **Model rules live by name.** `litellm_client.NO_TEMPERATURE_FAMILIES` stops `temperature` going to GPT-5 and all Claude models, which answer a 400. Check a new family with a real call before assuming either way.
 - **Logging:** no `print()` in app code. It skips the key redaction filter, and prompts do not belong in production logs. Use `logger.debug`.
+- **Characters** (`/characters`, `docs/CHARACTERS.md`) shares `faceless_character` with Faceless Studio and Story Room: locations and props are rows with `element` set, so every query that lists a cast filters with `is_character_clause()`. SQLite does not cascade, so deleting a character removes its looks and files in code (`characters/cleanup.py`). The story director is a LiteLLM tool loop on the Settings model, never a new agent framework.
 - **`npm run lint` is broken** under TypeScript 7. `npm run build` typechecks.
 
 ## Design system

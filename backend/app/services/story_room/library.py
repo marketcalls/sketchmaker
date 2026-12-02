@@ -16,7 +16,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.models.faceless import FacelessCharacter
+from app.models.faceless import FacelessCharacter, is_character_clause
 from app.models.story_room import StoryEnvironment
 
 from .models import CastEntry, EnvEntry
@@ -63,8 +63,10 @@ def character_clause(char: FacelessCharacter) -> str:
 def owned_character(db: Session, user_id: int, char_id: int | None) -> FacelessCharacter | None:
     if not char_id:
         return None
+    # /characters locations and props are not Story Room characters (it has
+    # its own environments).
     return db.query(FacelessCharacter).filter(
-        FacelessCharacter.id == int(char_id), FacelessCharacter.user_id == user_id).first()
+        FacelessCharacter.id == int(char_id), FacelessCharacter.user_id == user_id, is_character_clause()).first()
 
 
 def entry_clause(entry: CastEntry) -> str:
@@ -231,7 +233,8 @@ async def delete_environment_files(user_id: int, entries: list[dict]) -> None:
 def summary(db: Session, user_id: int) -> str:
     """The user's library as short lines for the director's context."""
     chars = (db.query(FacelessCharacter)
-             .filter(FacelessCharacter.user_id == user_id, FacelessCharacter.is_archived == False)  # noqa: E712
+             .filter(FacelessCharacter.user_id == user_id, FacelessCharacter.is_archived == False,  # noqa: E712
+                     is_character_clause())
              .order_by(FacelessCharacter.updated_at.desc()).limit(SUMMARY_ITEMS).all())
     envs = (db.query(StoryEnvironment)
             .filter(StoryEnvironment.user_id == user_id, StoryEnvironment.is_archived == False)  # noqa: E712

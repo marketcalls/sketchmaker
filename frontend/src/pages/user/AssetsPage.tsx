@@ -302,7 +302,7 @@ export function AssetsPage() {
                       >
                         <AssetPreview asset={asset} className="aspect-video w-full" />
                         <span className="glass absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-foreground">
-                          {asset.source === 'voice' ? 'Voice' : ASSET_KIND_LABELS[asset.kind]}
+                          {asset.source === 'voice' ? 'Voice' : asset.source === 'music' ? 'Music' : ASSET_KIND_LABELS[asset.kind]}
                         </span>
                       </button>
                       <CardContent className="space-y-1 p-3">
@@ -454,7 +454,7 @@ function AssetViewer({
             </DialogTitle>
           )}
           <DialogDescription className="text-xs">
-            {asset.source === 'voice' ? 'Generated voice' : ASSET_KIND_LABELS[asset.kind]} / {assetMeta(asset)} / {formatLocalDate(asset.createdAt)}
+            {asset.source === 'voice' ? 'Generated voice' : asset.source === 'music' ? 'Generated music' : ASSET_KIND_LABELS[asset.kind]} / {assetMeta(asset)} / {formatLocalDate(asset.createdAt)}
           </DialogDescription>
         </DialogHeader>
         {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}

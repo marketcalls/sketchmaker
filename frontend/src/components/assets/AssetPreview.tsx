@@ -77,7 +77,7 @@ export function AssetPreview({ asset, className }: { asset: Asset; className?: s
     <div className={cn('flex flex-col items-center justify-center gap-2 bg-secondary/40', className)}>
       <AudioLines className="h-5 w-5 text-muted-foreground" />
       <span className="font-mono text-[11px] text-muted-foreground">
-        {asset.source === 'voice' ? `Voice${asset.voice ? `: ${asset.voice}` : ''}` : 'Audio'}
+        {asset.source === 'voice' ? `Voice${asset.voice ? `: ${asset.voice}` : ''}` : asset.source === 'music' ? 'Music' : 'Audio'}
         {asset.durationSeconds ? ` / ${formatDuration(asset.durationSeconds)}` : ''}
       </span>
     </div>

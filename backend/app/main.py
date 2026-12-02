@@ -23,6 +23,8 @@ from app.models.user import User
 from app.routers import (
     assets,
     auth,
+    character_stories,
+    characters,
     explainer,
     faceless,
     gallery,
@@ -174,6 +176,9 @@ app.include_router(video.router, prefix="/api/video", tags=["Video Generation"])
 app.include_router(lipsync.router, prefix="/api/lip-sync", tags=["Lip Sync"])
 app.include_router(assets.router, prefix="/api/assets", tags=["My Assets"])
 app.include_router(faceless.router, prefix="/api/faceless", tags=["Faceless Studio"])
+# Stories first: its paths would otherwise reach the /{char_id} routes.
+app.include_router(character_stories.router, prefix="/api/characters/stories", tags=["Characters"])
+app.include_router(characters.router, prefix="/api/characters", tags=["Characters"])
 app.include_router(motion_graphics.router, prefix="/api/motion-graphics", tags=["Motion Graphics Studio"])
 app.include_router(story.router, prefix="/api/story", tags=["Story Generation"])
 app.include_router(story_room.router, prefix="/api/story-room", tags=["Story Room"])

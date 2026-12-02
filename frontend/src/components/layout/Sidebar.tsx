@@ -20,6 +20,7 @@ import {
   AudioLines,
   Type,
   FolderOpen,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -36,7 +37,8 @@ interface NavItem {
 
 const createItems: NavItem[] = [
   { href: '/generate', label: 'Generate', icon: Image },
-  { href: '/stories', label: 'Stories', icon: Film, badge: 'New' },
+  { href: '/characters', label: 'Characters', icon: UsersRound, badge: 'New' },
+  { href: '/stories', label: 'Stories', icon: Film },
   { href: '/faceless', label: 'Faceless Studio', icon: Clapperboard, badge: 'New' },
   { href: '/motion-graphics', label: 'Motion Graphics', icon: Type, badge: 'New' },
   { href: '/subtitles', label: 'Subtitles', icon: Subtitles },

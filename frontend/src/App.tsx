@@ -48,6 +48,10 @@ const FacelessNewPage = lazy(() => import('@/pages/user/faceless/FacelessNewPage
 const FacelessStudioPage = lazy(() => import('@/pages/user/faceless/FacelessStudioPage').then(m => ({ default: m.FacelessStudioPage })));
 const FacelessCharactersPage = lazy(() => import('@/pages/user/faceless/FacelessCharactersPage').then(m => ({ default: m.FacelessCharactersPage })));
 const FacelessSeriesPage = lazy(() => import('@/pages/user/faceless/FacelessSeriesPage').then(m => ({ default: m.FacelessSeriesPage })));
+// Characters (docs/CHARACTERS.md)
+const CharactersPage = lazy(() => import('@/pages/user/characters/CharactersPage').then(m => ({ default: m.CharactersPage })));
+const CharacterDetailPage = lazy(() => import('@/pages/user/characters/CharacterDetailPage').then(m => ({ default: m.CharacterDetailPage })));
+const CharacterStoryPage = lazy(() => import('@/pages/user/characters/StoryPage').then(m => ({ default: m.CharacterStoryPage })));
 
 // Motion Graphics Studio
 const MotionGraphicsHomePage = lazy(() => import('@/pages/user/motion-graphics/MotionGraphicsHomePage').then(m => ({ default: m.MotionGraphicsHomePage })));
@@ -119,6 +123,9 @@ function App() {
             <Route path="/faceless/projects/:id" element={<FacelessStudioPage />} />
             <Route path="/faceless/characters" element={<FacelessCharactersPage />} />
             <Route path="/faceless/series/:id" element={<FacelessSeriesPage />} />
+            <Route path="/characters" element={<CharactersPage />} />
+            <Route path="/characters/stories/:id" element={<CharacterStoryPage />} />
+            <Route path="/characters/:id" element={<CharacterDetailPage />} />
             <Route path="/motion-graphics" element={<MotionGraphicsHomePage />} />
             <Route path="/motion-graphics/:id" element={<MotionGraphicsStudioPage />} />
             <Route path="/subtitles" element={<SubtitlesPage />} />

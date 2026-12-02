@@ -38,14 +38,20 @@ table.
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint, or_,
+)
 
 from app.database import AUTOINCREMENT, Base
 
 
 class FacelessCharacter(Base):
     __tablename__ = "faceless_character"
-    __table_args__ = AUTOINCREMENT
+    __table_args__ = (
+        # The @tag of /characters; NULLs (characters without one) never clash.
+        Index("uq_faceless_character_user_handle", "user_id", "handle", unique=True),
+        AUTOINCREMENT,
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
@@ -71,8 +77,24 @@ class FacelessCharacter(Base):
     safety_flags = Column(JSON)    # list of storyscript.SafetyFlag
     is_archived = Column(Boolean, default=False, nullable=False)
 
+    # /characters (docs/CHARACTERS.md)
+    handle = Column(String(40))           # lowercase [a-z0-9_], the @tag in prompts
+    art_style = Column(String(40))        # characters.catalog style id
+    voice_provider = Column(String(20))   # elevenlabs | sarvam (None: elevenlabs)
+    voice_language = Column(String(20))   # Sarvam language code
+    primary_look_id = Column(Integer)     # character_look.id used when a tag names no look
+    # character | location | prop (None: character). Locations and props are
+    # /characters elements with a handle and sheets of their own; Faceless
+    # Studio and Story Room list characters only (is_character_clause).
+    element = Column(String(20))
+
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+def is_character_clause():
+    """Filter for rows that are characters (not /characters locations or props)."""
+    return or_(FacelessCharacter.element.is_(None), FacelessCharacter.element == "character")
 
 
 class FacelessSeries(Base):

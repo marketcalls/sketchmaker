@@ -14,7 +14,7 @@ export interface Asset {
   width: number | null;
   height: number | null;
   durationSeconds: number | null;
-  source: 'upload' | 'voice' | string;
+  source: 'upload' | 'voice' | 'music' | string;
   voice: string | null;
   voiceProvider: string | null;
   text: string | null;

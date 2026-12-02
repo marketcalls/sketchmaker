@@ -40,7 +40,7 @@ API_WRITE_LIMIT = parse("240/minute")
 API_PAID_LIMIT = parse("60/minute")
 PAID_ROUTERS = frozenset({
     "generate", "magix", "virtual", "explainer", "logo", "remove-bg", "video", "lip-sync", "story", "subtitle",
-    "image-edit",
+    "image-edit", "characters",
 })
 
 LOGIN_FAILURE_LIMIT = parse("10 per 15 minute")

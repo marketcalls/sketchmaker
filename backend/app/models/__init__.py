@@ -2,6 +2,7 @@
 
 from app.models.api import AIModel, APIProvider, APISettings
 from app.models.asset import UserAsset
+from app.models.characters import CharacterJob, CharacterLook, CharacterStory
 from app.models.content import (
     GenerationJob,
     Image,
@@ -30,6 +31,9 @@ __all__ = [
     "AIModel",
     "APIProvider",
     "APISettings",
+    "CharacterJob",
+    "CharacterLook",
+    "CharacterStory",
     "FacelessActivity",
     "FacelessCharacter",
     "FacelessProject",
